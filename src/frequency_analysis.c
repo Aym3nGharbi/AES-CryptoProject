@@ -7,7 +7,7 @@
 int NbOccurence( char *text, char c){
     int cp=0;
     for (int i=0; text[i]!='\0' ; i++){
-        if (tolower(text[i])==c){
+        if (tolower((unsigned char)text[i])==c){
             cp+=1;
         }
     }
@@ -17,7 +17,7 @@ int main() {
     char *text = NULL;
     int taille = 0;
     int capacite = 10;
-    char c;
+    int c;
 
     // Dynamically allocate memory for the text
     text = (char *)malloc(capacite * sizeof(char));
@@ -34,11 +34,13 @@ int main() {
         // If text exceeds current capacity, reallocate memory
         if (taille >= capacite - 1) {
             capacite += 10;
-            text = (char *)realloc(text, capacite * sizeof(char));
-            if (text == NULL) {
+            char *resized = (char *)realloc(text, capacite * sizeof(char));
+            if (resized == NULL) {
                 printf("Erreur d'allocation de mémoire.\n");
+                free(text);
                 return 1;
             }
+            text = resized;
         }
  
     }
@@ -49,7 +51,7 @@ int main() {
     int t=0;
     // Count alphabetic characters in the text
     for (int i=0; i<n ; i++){
-        if (isalpha(text[i])){
+        if (isalpha((unsigned char)text[i])){
             t++;
         }
     }
@@ -61,6 +63,7 @@ int main() {
         abc = (char*)malloc(sizeof(char)*26);
         if (abc == NULL) {
             printf("Erreur d'allocation de mémoire pour abc.\n");
+            free(text);
             return 1;
             }
 
@@ -69,6 +72,8 @@ int main() {
         prob = (double*)malloc(sizeof(double)*26);
         if (prob == NULL){
             printf("Erreue d'alloction de mémoire pour prob");
+            free(abc);
+            free(text);
             return 1;
         }
 
@@ -77,13 +82,17 @@ int main() {
         Occ = (int*)malloc(sizeof(int)*26);
         if (Occ == NULL){
             printf("Erreue d'alloction de mémoire pour Occ");
+            free(prob);
+            free(abc);
+            free(text);
             return 1;
         }
         int occuredonce[26] = {0}; // Array to track if a character has already been processed
         int symboleindex = 0;
         for (int i=0; i<n ; i++){ 
-            if (isalpha(text[i])){
-                char car = tolower(text[i]);
+            if (isalpha((unsigned char)text[i])){
+                char car = (char)tolower((unsigned char)text[i]);
+                if (car < 'a' || car > 'z') continue;
                 int index = car - 'a';
                 if (occuredonce[index]==0){ // Process character if it's not already done
                     int NbOcc= NbOccurence(text, car);
@@ -124,7 +133,7 @@ int main() {
 
         // 
         char tab[4] = {'e' , 's', 'a', 'n'};
-        for (int i=0; i<4; i++){
+        for (int i=0; i<4 && i<symboleindex; i++){
             printf("\nSymbole %d : %c Proba: %.4lf Decalage avec %c",i , abc[i],prob[i] ,tab[i]);
         }
         free(abc);
