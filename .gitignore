@@ -1,2 +1,10 @@
+build/
 *.exe
+*.o
+*.obj
+*.pdb
+*.pem
+*.key
+*.p12
+*.pfx
 .vscode/

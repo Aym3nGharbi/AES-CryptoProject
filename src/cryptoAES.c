@@ -34,19 +34,19 @@ uint8_t* add_padding(const char* input, int* padded_length) {
 
 // Fonction pour supprimer le padding PKCS#7
 int remove_padding(uint8_t* input, int length) {
-    if (length == 0) return 0;
+    if (length <= 0 || length % BLOCK_SIZE != 0) return -1;
     
     uint8_t padding_value = input[length - 1];
     
     // Vérifier que la valeur de padding est valide
-    if (padding_value == 0 || padding_value > BLOCK_SIZE) {
-        return length; // Padding invalide, retourner la longueur originale
+    if (padding_value == 0 || padding_value > BLOCK_SIZE || padding_value > length) {
+        return -1; // Invalid padding
     }
     
     // Vérifier que tous les octets de padding sont identiques
     for (int i = length - padding_value; i < length; i++) {
         if (input[i] != padding_value) {
-            return length; // Padding invalide
+            return -1; // Invalid padding
         }
     }
     
@@ -104,7 +104,7 @@ int main() {
     AES_DecryptInit(&ctx_dec, key, iv);
     
     // Déchiffrement des données bloc par bloc
-    uint8_t* decrypted = (uint8_t*)malloc(padded_length);
+    uint8_t* decrypted = (uint8_t*)malloc((size_t)padded_length + 1);
     if (decrypted == NULL) {
         printf("Erreur d'allocation mémoire pour le déchiffrement\n");
         free(padded_text);
@@ -118,6 +118,13 @@ int main() {
     
     // Supprimer le padding
     int decrypted_length = remove_padding(decrypted, padded_length);
+    if (decrypted_length < 0) {
+        fprintf(stderr, "Invalid PKCS#7 padding\n");
+        free(padded_text);
+        free(encrypted);
+        free(decrypted);
+        return 1;
+    }
     decrypted[decrypted_length] = '\0';
     
     printf("Decrypted text: %s\n", decrypted);

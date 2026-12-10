@@ -1,3 +1,5 @@
+/* AES-128-CBC header: derived from halloweeks/AES-128-CBC.
+ * See licenses/AES-128-CBC-MIT.txt for copyright and license. */
 #include <stdint.h>
 #ifndef __AES_128_CBC_H__
 #define __AES_128_CBC_H__
@@ -769,7 +771,7 @@ static void AES_DecryptInit(AES_CTX *ctx, const unsigned char *key, const unsign
 }
 
 static void AES_Encrypt(AES_CTX *ctx, const unsigned char in_data[AES_BLOCK_SIZE], unsigned char out_data[AES_BLOCK_SIZE]) {
-	unsigned int s0, s1, s2, s3, t0, t1, t2, t3, offset;
+	unsigned int s0, s1, s2, s3, t0, t1, t2, t3;
 	
 	// Initial round
 	s0 = GETU32(in_data +  0) ^ ctx->iv[0] ^ ctx->roundkey[0];
@@ -841,7 +843,7 @@ static void AES_Encrypt(AES_CTX *ctx, const unsigned char in_data[AES_BLOCK_SIZE
 }
 
 static void AES_Decrypt(AES_CTX *ctx, const unsigned char in_data[AES_BLOCK_SIZE], unsigned char out_data[AES_BLOCK_SIZE]) {
-	unsigned int s0, s1, s2, s3, t0, t1, t2, t3, offset;
+	unsigned int s0, s1, s2, s3, t0, t1, t2, t3;
 	
 	unsigned int temp[4];
 	

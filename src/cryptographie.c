@@ -1,4 +1,3 @@
-#include "AES_128_CBC.h"
 #include<stdio.h>
 #include<stdlib.h>
 #include<string.h>
@@ -73,39 +72,30 @@ char *decrypt(char *text, int n) {
     return decrypted;
 }
 
-//programme principal
-int main(){
-    //déclaration de variables
+// Interactive Caesar cipher demonstration.
+int main(void) {
     char text[10000];
     int n;
-    char c;
-    //saisie du text
+    char choice;
     printf("Saisir le code a crypter/decrypter : ");
-    fgets(text, sizeof(text), stdin);
+    if (fgets(text, sizeof(text), stdin) == NULL) return 1;
     text[strcspn(text, "\n")] = '\0';
-    //saisie de la clé 
-    do{
-        printf("Saisir la cle : ");
-        scanf("%d",&n);
-    }while (!(0<n<26));
-    //choix de l'option (cryptage/decryptage)
-    char *crypted = crypt(text,n);
-    char *decrypted = decrypt(text,n);
+    printf("Saisir la cle (1-25) : ");
+    if (scanf("%d", &n) != 1 || n < 1 || n > 25) {
+        fprintf(stderr, "Invalid key; expected 1-25.\n");
+        return 1;
+    }
     printf("Choisir c pour crypter d pour decrypter : ");
-    scanf("%s",&c);
-    //cryptage du text saisi
-    if (c == 'c' || c == 'C'){
-        if (crypted != NULL){
-            printf("%s",crypted);
-            free(crypted);
-        }
+    if (scanf(" %c", &choice) != 1) return 1;
+    char *result;
+    if (choice == 'c' || choice == 'C') result = crypt(text, n);
+    else if (choice == 'd' || choice == 'D') result = decrypt(text, n);
+    else {
+        fprintf(stderr, "Invalid operation.\n");
+        return 1;
     }
-    //décryptage du text saisi
-    else if (c == 'd' || c == 'D'){
-        if (decrypted != NULL){
-            printf("%s",decrypted);
-        free(decrypted);
-    }
-    }
+    if (result == NULL) return 1;
+    printf("%s\n", result);
+    free(result);
     return 0;
 }
